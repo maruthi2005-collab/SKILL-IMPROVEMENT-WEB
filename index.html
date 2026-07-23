@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI/ML Engineer Tracker — 20 Weeks Roadmap</title>
+  <meta name="description" content="Cyberpunk-themed 20-Week AI/ML Engineer Tracker & Roadmap with live focus timer, progress dashboard, GitHub-style activity heatmap, and interactive task logging.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- CSS -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Top Header Navigation -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="brand-logo">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+          <div class="brand-text">
+            <h1 class="brand-title">AI/ML TRACKER</h1>
+            <span class="brand-subtitle">20 WEEKS ROADMAP</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="header-center">
+        <div class="status-badge ready" id="headerStatusBadge">
+          <span class="status-dot"></span>
+          <span id="statusText">READY</span>
+        </div>
+        <div class="streak-badge" id="headerStreakBadge" title="Current Active Streak">
+          <span class="fire-icon">🔥</span>
+          <span id="headerStreakText">0 Day Streak</span>
+        </div>
+        <div class="date-badge" id="headerDateDisplay">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span id="currentDateStr">Thu, Jul 23, 2026</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button class="btn btn-sm btn-outline-cyan" id="btnQuickFocus">
+          <span class="btn-icon">⚡</span> Quick Focus
+        </button>
+        <button class="btn btn-sm btn-outline-danger" id="btnResetApp" title="Reset All Local Progress">
+          ↺ Reset Progress
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout: Sidebar + Content -->
+    <div class="main-layout">
+      
+      <!-- Left Sidebar -->
+      <aside class="sidebar">
+        
+        <!-- Focus Timer Card -->
+        <section class="card widget-card timer-card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span class="card-icon">⏱</span> FOCUS TIMER
+            </h2>
+            <span class="card-badge" id="timerModeBadge">STOPPED</span>
+          </div>
+          
+          <div class="timer-display-wrap">
+            <div class="timer-display" id="timerDisplay">00:00:00</div>
+            <div class="timer-subtext">Deep Work Protocol</div>
+          </div>
+
+          <div class="timer-presets">
+            <button class="chip-preset" data-mins="25">+25m</button>
+            <button class="chip-preset" data-mins="50">+50m</button>
+            <button class="chip-preset" data-mins="90">+90m</button>
+          </div>
+
+          <div class="timer-actions">
+            <button class="btn btn-primary btn-glow" id="btnStartTimer">
+              <span class="icon">▶</span> <span id="startTimerLabel">START</span>
+            </button>
+            <button class="btn btn-secondary" id="btnLogTimer">
+              <span class="icon">💾</span> LOG
+            </button>
+            <button class="btn btn-ghost" id="btnResetTimer">
+              <span class="icon">↺</span>
+            </button>
+          </div>
+
+          <div class="today-logged-footer">
+            <span class="logged-label">TODAY LOGGED</span>
+            <span class="logged-value"><strong id="todayLoggedHrs">0.0</strong> <small>hrs</small></span>
+          </div>
+        </section>
+
+        <!-- Stats Dashboard -->
+        <section class="card widget-card stats-card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span class="card-icon">📊</span> STATS DASHBOARD
+            </h2>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">DAYS DONE</span>
+              <div class="stat-value"><span id="statDaysDone">0</span><small>/120</small></div>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">WKS DONE</span>
+              <div class="stat-value"><span id="statWksDone">0</span><small>/20</small></div>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">TOTAL HRS</span>
+              <div class="stat-value"><span id="statTotalHrs">0.0</span><small>h</small></div>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">STREAK</span>
+              <div class="stat-value text-accent-green"><span id="statStreak">0</span><small>d</small></div>
+            </div>
+          </div>
+
+          <!-- Overall Progress -->
+          <div class="progress-section">
+            <div class="progress-header">
+              <span class="progress-title">OVERALL PROGRESS</span>
+              <span class="progress-pct" id="statOverallPct">0%</span>
+            </div>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill fill-overall" id="barOverall" style="width: 0%;"></div>
+            </div>
+            <div class="progress-sub">
+              <span id="statProgressCount">0 of 120 daily modules completed</span>
+            </div>
+          </div>
+
+          <!-- Phases Breakdown -->
+          <div class="phases-breakdown">
+            <h3 class="phases-title">PHASE PROGRESS</h3>
+            
+            <div class="phase-item">
+              <div class="phase-meta">
+                <span class="phase-name">Phase 1: Python + Math</span>
+                <span class="phase-val" id="p1Pct">0%</span>
+              </div>
+              <div class="progress-bar-track track-sm">
+                <div class="progress-bar-fill fill-p1" id="barP1" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="phase-item">
+              <div class="phase-meta">
+                <span class="phase-name">Phase 2: Core ML + NLP</span>
+                <span class="phase-val" id="p2Pct">0%</span>
+              </div>
+              <div class="progress-bar-track track-sm">
+                <div class="progress-bar-fill fill-p2" id="barP2" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="phase-item">
+              <div class="phase-meta">
+                <span class="phase-name">Phase 3: Deep Learning</span>
+                <span class="phase-val" id="p3Pct">0%</span>
+              </div>
+              <div class="progress-bar-track track-sm">
+                <div class="progress-bar-fill fill-p3" id="barP3" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="phase-item">
+              <div class="phase-meta">
+                <span class="phase-name">Phase 4: MLOps + Jobs</span>
+                <span class="phase-val" id="p4Pct">0%</span>
+              </div>
+              <div class="progress-bar-track track-sm">
+                <div class="progress-bar-fill fill-p4" id="barP4" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Activity Heatmap -->
+        <section class="card widget-card heatmap-card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span class="card-icon">🔥</span> ACTIVITY HEATMAP
+            </h2>
+            <span class="heatmap-legend">
+              <span class="legend-cell today-legend" title="Today"></span> Today
+              <span class="legend-cell done-legend" title="Done"></span> Done
+            </span>
+          </div>
+          
+          <div class="heatmap-container" id="heatmapContainer">
+            <!-- Dynamically generated heat map grid -->
+          </div>
+          <div class="heatmap-footer">
+            <span id="heatmapTotalDone">0 active days in past 20 weeks</span>
+          </div>
+        </section>
+
+        <!-- Quote / Milestone Card -->
+        <section class="card widget-card quote-card">
+          <div class="quote-icon">“</div>
+          <p class="quote-text" id="quoteDisplay">
+            Your first Streamlit deployment is your first step toward 15 LPA.
+          </p>
+          <div class="quote-author">— AI/ML Career Roadmap</div>
+        </section>
+
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="content-area">
+        
+        <!-- Filter & Search Bar -->
+        <div class="filter-bar-card">
+          <div class="filter-tabs">
+            <button class="filter-tab active" data-filter="all">All Weeks</button>
+            <button class="filter-tab" data-filter="this-week">This Week</button>
+            <button class="filter-tab" data-filter="pending">Pending</button>
+            <button class="filter-tab" data-filter="done">Done</button>
+          </div>
+
+          <div class="phase-filter-chips">
+            <button class="phase-chip active" data-phase="all">All Phases</button>
+            <button class="phase-chip" data-phase="1">P1: Python & Math</button>
+            <button class="phase-chip" data-phase="2">P2: ML & NLP</button>
+            <button class="phase-chip" data-phase="3">P3: Deep Learning</button>
+            <button class="phase-chip" data-phase="4">P4: MLOps & Jobs</button>
+          </div>
+
+          <div class="filter-controls">
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" id="searchInput" placeholder="Search topic, tag, or task (e.g. NumPy, PyTorch, RAG)...">
+              <button class="clear-search-btn" id="btnClearSearch" title="Clear search">&times;</button>
+            </div>
+            
+            <div class="action-btn-group">
+              <button class="btn btn-sm btn-ghost" id="btnExpandAll" title="Expand All Weeks">📂 Expand All</button>
+              <button class="btn btn-sm btn-ghost" id="btnCollapseAll" title="Collapse All Weeks">📁 Collapse</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly Accordions List -->
+        <div id="weeksContainer" class="weeks-container">
+          <!-- Dynamically populated 20 week accordions -->
+        </div>
+
+      </main>
+
+    </div>
+  </div>
+
+  <!-- Notification Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- JavaScript -->
+  <script src="app.js"></script>
+</body>
+</html>
