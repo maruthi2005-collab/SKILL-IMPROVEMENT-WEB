@@ -2,10 +2,13 @@
 
 > A high-performance, interactive single-page web application designed to guide aspiring AI/ML Engineers through an intensive, end-to-end 20-week mastery roadmap—from Python & Mathematics fundamentals to Deep Learning, Transformers, RAG Applications, MLOps, and job offer negotiations.
 
+[![Live Demo](https://img.shields.io/badge/🌐_Live_Website-https%3A%2F%2Fskill--improvement--web.vercel.app%2F-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://skill-improvement-web.vercel.app/)
 ![AI/ML Tracker Banner](https://img.shields.io/badge/Status-Active-gold?style=for-the-badge&logo=pytorch)
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+
+🌐 **Live Deployed Application**: [https://skill-improvement-web.vercel.app/](https://skill-improvement-web.vercel.app/)
 
 ---
 
