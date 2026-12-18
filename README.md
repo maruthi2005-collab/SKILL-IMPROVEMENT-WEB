@@ -2,7 +2,8 @@
 
 > An interactive, zero-build single-page web application guiding aspiring AI/ML Engineers through a structured **20-week, 120-module** mastery roadmap—combining daily study & build tasks, an integrated Focus Timer, curated AI/ML Project Labs with real GitHub repositories, interview preparation, mock interviews, quizzes, career tracking, and progress analytics.
 
-🌐 **Live Deployed Application**: [https://skill-improvement-web.vercel.app/](https://skill-improvement-web.vercel.app/)
+🌐 **Live Deployed Application**: [https://skill-improvement-web.vercel.app/](https://skill-improvement-web.vercel.app/)  
+📦 **GitHub Repository**: [https://github.com/maruthi2005-collab/SKILLORA](https://github.com/maruthi2005-collab/SKILLORA)
 
 ---
 
@@ -10,7 +11,8 @@
 
 - **📊 Overview Dashboard (`#overview`)**: Live progress metrics, Continue Learning card pointing to your next incomplete module, interactive current-week schedule, 20-week × 6-day module activity heatmap, phase progress breakdown, and dismissible focus widgets.
 - **🗺️ 20-Week Learning Roadmap (`#roadmap`)**: 120 daily learning modules across 4 phases with study objectives, hands-on build exercises, Mastery Gate checkpoints, curated resource links, status filters (`All Weeks`, `This Week`, `Pending`, `Done`), phase filter cards/chips (`P1`–`P4`), instant topic search, `Expand All` / `Collapse All`, and lesson bookmarks.
-- **📖 Interactive Lesson View (`#my-learning`)**: Dedicated lesson reader with sticky table of contents, study & build guides, Mastery Gate self-check, external resources, auto-saved personal notes, and Previous/Next navigation across all 120 days.
+- **📖 Interactive Lesson View (`#my-learning`)**: Dedicated lesson reader with sticky table of contents, study & build guides, Mastery Gate self-check, curated resources, auto-saved personal notes, and Previous/Next navigation across all 120 days.
+- **🎬 In-App Video Player Screen**: Tapping any YouTube video or playlist link inside the Roadmap or Lesson View plays it directly inside Skillora's 16:9 Video Theater modal (with a module video queue switcher and one-click lesson completion), avoiding external tab/app redirects.
 - **🧪 AI/ML Project Lab (`#projects`)**: 7 end-to-end portfolio blueprints spanning Regression, NLP Sentiment, Customer Churn + FastAPI, PyTorch CNN Transfer Learning, Mini GPT from Scratch, Hybrid RAG, and MLOps Drift Monitoring—complete with verified GitHub repositories, Kaggle/Torchvision datasets, official docs, quickstart commands, implementation checklists, and personal project URL tracking.
 - **🧠 Interview Preparation Center (`#interview-prep`)**: Curated Q&A bank across Machine Learning, Python, Deep Learning, NLP & GenAI, SQL & Stats, and HR Behavioral with reveal/hide answers, bookmarks, and revision/mastery tracking.
 - **🎙️ Mock Interview Session (`#mock-interviews`)**: Configurable timed technical and behavioral interview practice sessions with countdown timer, structured response editor, and saved session summaries.
@@ -46,30 +48,31 @@
 
 No external build tools, package managers, or backend servers required.
 
-### Option 1: Direct Browser Launch
-Open `index.html` directly in any modern browser.
-
-### Option 2: Local HTTP Server (Recommended)
+### Option 1: Local HTTP Server (Recommended for Video Embeds)
 ```bash
-# Navigate to the project directory
-cd aiml_project
+# Clone the repository
+git clone https://github.com/maruthi2005-collab/SKILLORA.git
+cd SKILLORA
 
 # Start a local static server on port 8080
 python -m http.server 8080
 ```
 Then open **`http://localhost:8080/`** in your browser.
 
+### Option 2: Direct Browser Launch
+Open `index.html` directly in any modern browser *(note: embedded YouTube playback requires serving over `http://` or `https://`)*.
+
 ---
 
 ## 📁 Project Structure
 
 ```text
-aiml_project/
-├── index.html          # App shell: collapsible sidebar, sticky top bar, command palette, Focus Timer widget
+SKILLORA/
+├── index.html          # App shell: collapsible sidebar, top bar, command palette, video player modal, Focus Timer
 ├── styles.css          # Skillora design tokens (dark & light themes), components, and responsive layouts
 ├── syllabus-data.js    # Complete 20-week, 120-module curriculum dataset and motivational quotes
 ├── platform-data.js    # AI/ML Project Labs (with GitHub repos/datasets/docs), Interview Q&As, Quizzes, and Resume checklist
-├── app.js              # AppState (localStorage V4), FocusTimer, hash router, and all 11 page views
+├── app.js              # AppState (localStorage V4), FocusTimer, in-app video modal, hash router, and all 11 page views
 └── README.md           # Project documentation and setup guide
 ```
 

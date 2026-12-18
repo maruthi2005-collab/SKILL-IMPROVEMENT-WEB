@@ -252,6 +252,63 @@ function getGreetingPrefix() {
   return "Good evening";
 }
 
+function getYouTubeEmbedInfo(rawUrl) {
+  if (!rawUrl) return null;
+  try {
+    const u = new URL(rawUrl);
+    const host = u.hostname.replace(/^www\./, "").toLowerCase();
+    if (host !== "youtube.com" && host !== "m.youtube.com" && host !== "youtu.be" && host !== "youtube-nocookie.com") {
+      return null;
+    }
+
+    if (host === "youtu.be") {
+      const id = u.pathname.replace(/^\//, "").split("/")[0];
+      if (!id) return null;
+      return {
+        kind: "video",
+        id,
+        embedUrl: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`
+      };
+    }
+
+    if (u.pathname === "/watch") {
+      const id = u.searchParams.get("v");
+      if (!id) return null;
+      const list = u.searchParams.get("list");
+      const qs = list ? `autoplay=1&rel=0&list=${encodeURIComponent(list)}` : "autoplay=1&rel=0";
+      return {
+        kind: "video",
+        id,
+        embedUrl: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?${qs}`
+      };
+    }
+
+    if (u.pathname === "/playlist") {
+      const list = u.searchParams.get("list");
+      if (!list) return null;
+      return {
+        kind: "playlist",
+        id: list,
+        embedUrl: `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}&autoplay=1`
+      };
+    }
+
+    const pathMatch = u.pathname.match(/^\/(shorts|live|embed)\/([^/?]+)/);
+    if (pathMatch) {
+      const id = pathMatch[2];
+      return {
+        kind: "video",
+        id,
+        embedUrl: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`
+      };
+    }
+
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 // ==========================================================================
 // 4. UI CONTROLLER & 11-PAGE ROUTER
 // ==========================================================================
@@ -334,12 +391,24 @@ class UIController {
     this.btnResetTimer = document.getElementById("btnResetTimer");
     this.todayLoggedHrs = document.getElementById("todayLoggedHrs");
 
-    // Command palette & Toasts
+    // Command palette, Video Modal & Toasts
     this.cmdModal = document.getElementById("cmd-modal");
     this.cmdInput = document.getElementById("cmd-input");
     this.cmdResults = document.getElementById("cmd-results");
     this.cmdTrigger = document.getElementById("cmd-palette-trigger");
     this.cmdClose = document.getElementById("cmd-close-btn");
+
+    this.videoModal = document.getElementById("video-modal");
+    this.videoModalIframe = document.getElementById("videoModalIframe");
+    this.videoModalTitle = document.getElementById("videoModalTitle");
+    this.videoModalContext = document.getElementById("videoModalContext");
+    this.videoModalExternalLink = document.getElementById("videoModalExternalLink");
+    this.videoModalCloseBtn = document.getElementById("videoModalCloseBtn");
+    this.videoModalCompleteBtn = document.getElementById("videoModalCompleteBtn");
+    this.videoModalCompleteLabel = document.getElementById("videoModalCompleteLabel");
+    this.videoModalQueue = document.getElementById("videoModalQueue");
+    this.activeVideoDayId = null;
+
     this.toastContainer = document.getElementById("toastContainer");
 
     const now = new Date();
@@ -440,13 +509,41 @@ class UIController {
       this.showToast("Focus timer started.");
     });
 
-    // Command Palette (Cmd+K / Ctrl+K)
+    // Command Palette & Video Theater Modal
     this.cmdTrigger?.addEventListener("click", () => this.openCmdModal());
     this.cmdClose?.addEventListener("click", () => this.closeCmdModal());
     this.cmdModal?.addEventListener("click", (e) => {
       if (e.target === this.cmdModal) this.closeCmdModal();
     });
     this.cmdInput?.addEventListener("input", () => this.renderCmdResults());
+
+    this.videoModalCloseBtn?.addEventListener("click", () => this.closeVideoModal());
+    this.videoModal?.addEventListener("click", (e) => {
+      if (e.target === this.videoModal) this.closeVideoModal();
+    });
+    this.videoModalCompleteBtn?.addEventListener("click", () => {
+      if (!this.activeVideoDayId) return;
+      appState.toggleTask(this.activeVideoDayId);
+      const done = appState.isTaskCompleted(this.activeVideoDayId);
+      if (this.videoModalCompleteLabel) {
+        this.videoModalCompleteLabel.textContent = done ? "Completed ✓" : "Mark done";
+      }
+      this.refreshGlobalMetrics();
+      this.renderCurrentRoute();
+      if (done) this.showToast("Task completed! Keep pushing!");
+    });
+
+    this.viewRoot?.addEventListener("click", (e) => {
+      const btn = e.target.closest?.(".js-video-trigger");
+      if (!btn) return;
+      e.preventDefault();
+      this.openVideoModal({
+        url: btn.dataset.videoUrl,
+        title: btn.dataset.videoTitle,
+        dayId: btn.dataset.dayId || null
+      });
+    });
+
     document.addEventListener("keydown", (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -454,6 +551,7 @@ class UIController {
       }
       if (e.key === "Escape") {
         this.closeCmdModal();
+        this.closeVideoModal();
         if (this.notifPopover) this.notifPopover.hidden = true;
       }
     });
@@ -715,6 +813,78 @@ class UIController {
 
   closeCmdModal() {
     if (this.cmdModal) this.cmdModal.hidden = true;
+  }
+
+  openVideoModal({ url, title, dayId = null }) {
+    const info = getYouTubeEmbedInfo(url);
+    if (!info || !this.videoModal || !this.videoModalIframe) {
+      if (url) window.open(url, "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    this.activeVideoDayId = dayId;
+    if (this.videoModalTitle) this.videoModalTitle.textContent = title || "Video Lesson";
+    if (this.videoModalExternalLink) this.videoModalExternalLink.href = url;
+    this.videoModalIframe.src = info.embedUrl;
+
+    const found = dayId ? this.findDayById(dayId) : null;
+    if (this.videoModalContext) {
+      this.videoModalContext.textContent = found
+        ? `Week ${found.week.weekNum} · ${found.day.dayCode} · ${found.day.title}`
+        : "In-App Video Player";
+    }
+
+    if (this.videoModalCompleteBtn) {
+      if (dayId) {
+        this.videoModalCompleteBtn.hidden = false;
+        const done = appState.isTaskCompleted(dayId);
+        if (this.videoModalCompleteLabel) {
+          this.videoModalCompleteLabel.textContent = done ? "Completed ✓" : "Mark done";
+        }
+      } else {
+        this.videoModalCompleteBtn.hidden = true;
+      }
+    }
+
+    if (this.videoModalQueue) {
+      const siblingVideos = found
+        ? (found.day.resources || []).filter((r) => getYouTubeEmbedInfo(r.url))
+        : [];
+      if (siblingVideos.length > 1) {
+        this.videoModalQueue.hidden = false;
+        this.videoModalQueue.innerHTML = `
+          <span class="t-label-sm text-muted">Module videos:</span>
+          ${siblingVideos.map((v) => {
+            const isActive = v.url === url;
+            return `
+              <button type="button" class="vp-btn vp-btn-sm ${isActive ? "vp-btn-primary" : "vp-btn-secondary"} video-queue-btn" data-url="${escapeHTML(v.url)}" data-title="${escapeHTML(v.label)}">
+                <span class="material-symbols-outlined icon-sm">play_circle</span>
+                <span>${escapeHTML(v.label)}</span>
+              </button>
+            `;
+          }).join("")}
+        `;
+        this.videoModalQueue.querySelectorAll(".video-queue-btn").forEach((qBtn) => {
+          qBtn.addEventListener("click", () => {
+            this.openVideoModal({ url: qBtn.dataset.url, title: qBtn.dataset.title, dayId });
+          });
+        });
+      } else {
+        this.videoModalQueue.hidden = true;
+        this.videoModalQueue.innerHTML = "";
+      }
+    }
+
+    this.videoModal.hidden = false;
+  }
+
+  closeVideoModal() {
+    if (!this.videoModal || this.videoModal.hidden) return;
+    this.videoModal.hidden = true;
+    this.activeVideoDayId = null;
+    if (this.videoModalIframe) {
+      this.videoModalIframe.src = "about:blank";
+    }
   }
 
   renderCmdResults() {
@@ -1455,12 +1625,23 @@ class UIController {
 
         ${day.resources && day.resources.length ? `
           <div class="flex-wrap-gap-xs" style="padding-left:32px;">
-            ${day.resources.map((r) => `
-              <a href="${escapeHTML(r.url)}" target="_blank" rel="noopener noreferrer" class="resource-chip">
-                <span>${escapeHTML(r.label)}</span>
-                <span class="material-symbols-outlined" style="font-size:13px;">open_in_new</span>
-              </a>
-            `).join("")}
+            ${day.resources.map((r) => {
+              const yt = getYouTubeEmbedInfo(r.url);
+              if (yt) {
+                return `
+                  <button type="button" class="resource-chip resource-chip-video js-video-trigger" data-video-url="${escapeHTML(r.url)}" data-video-title="${escapeHTML(r.label)}" data-day-id="${day.id}" title="Watch inside Skillora">
+                    <span class="material-symbols-outlined" style="font-size:14px;">play_circle</span>
+                    <span>${escapeHTML(r.label)}</span>
+                  </button>
+                `;
+              }
+              return `
+                <a href="${escapeHTML(r.url)}" target="_blank" rel="noopener noreferrer" class="resource-chip">
+                  <span>${escapeHTML(r.label)}</span>
+                  <span class="material-symbols-outlined" style="font-size:13px;">open_in_new</span>
+                </a>
+              `;
+            }).join("")}
           </div>
         ` : ""}
       </div>
@@ -1564,12 +1745,23 @@ class UIController {
           <section id="sec-resources" class="vp-card">
             <h2 class="t-title-lg">Curated resources</h2>
             <div class="flex-wrap-gap-sm">
-              ${(day.resources || []).map((r) => `
-                <a href="${escapeHTML(r.url)}" target="_blank" rel="noopener noreferrer" class="vp-btn vp-btn-secondary vp-btn-sm">
-                  <span>${escapeHTML(r.label)}</span>
-                  <span class="material-symbols-outlined icon-sm">open_in_new</span>
-                </a>
-              `).join("")}
+              ${(day.resources || []).map((r) => {
+                const yt = getYouTubeEmbedInfo(r.url);
+                if (yt) {
+                  return `
+                    <button type="button" class="vp-btn vp-btn-sm resource-chip-video js-video-trigger" data-video-url="${escapeHTML(r.url)}" data-video-title="${escapeHTML(r.label)}" data-day-id="${day.id}" title="Watch inside Skillora">
+                      <span class="material-symbols-outlined icon-sm">play_circle</span>
+                      <span>${escapeHTML(r.label)}</span>
+                    </button>
+                  `;
+                }
+                return `
+                  <a href="${escapeHTML(r.url)}" target="_blank" rel="noopener noreferrer" class="vp-btn vp-btn-secondary vp-btn-sm">
+                    <span>${escapeHTML(r.label)}</span>
+                    <span class="material-symbols-outlined icon-sm">open_in_new</span>
+                  </a>
+                `;
+              }).join("")}
             </div>
           </section>
 
