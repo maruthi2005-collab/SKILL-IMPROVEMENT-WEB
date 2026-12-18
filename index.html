@@ -1,279 +1,274 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI/ML Engineer Tracker — 20 Weeks Roadmap</title>
-  <meta name="description" content="Cyberpunk-themed 20-Week AI/ML Engineer Tracker & Roadmap with live focus timer, progress dashboard, GitHub-style activity heatmap, and interactive task logging.">
-  
-  <!-- Fonts -->
+  <title>Skillora — 20-Week AI/ML Learning &amp; Interview Platform</title>
+  <meta name="description" content="20-Week AI/ML Engineer Roadmap &amp; Interview Preparation Platform with live focus timer, 120 daily modules, and progress analytics.">
+
+  <!-- Apply saved theme immediately to avoid FOUC -->
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("AIML_TRACKER_STATE_V4");
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.theme === "light") {
+            document.documentElement.classList.remove("dark");
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Fonts & Icons (Skillora Design System) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  
-  <!-- CSS -->
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&family=Radio+Canada+Big:wght@400;500;600&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+
+  <!-- Design System & Styles -->
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="app-container">
-    
-    <!-- Top Header Navigation -->
-    <header class="app-header">
-      <div class="header-left">
-        <div class="brand-logo">
-          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-          </svg>
-          <div class="brand-text">
-            <h1 class="brand-title">AI/ML TRACKER</h1>
-            <span class="brand-subtitle">20 WEEKS ROADMAP</span>
-          </div>
-        </div>
-      </div>
-      
-      <div class="header-center">
-        <div class="status-badge ready" id="headerStatusBadge">
-          <span class="status-dot"></span>
-          <span id="statusText">READY</span>
-        </div>
-        <div class="streak-badge" id="headerStreakBadge" title="Current Active Streak">
-          <span class="fire-icon">🔥</span>
-          <span id="headerStreakText">0 Day Streak</span>
-        </div>
-        <div class="date-badge" id="headerDateDisplay">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-          </svg>
-          <span id="currentDateStr">Thu, Jul 23, 2026</span>
-        </div>
-      </div>
+  <div class="app-shell">
 
-      <div class="header-right">
-        <button class="btn btn-sm btn-outline-cyan" id="btnQuickFocus">
-          <span class="btn-icon">⚡</span> Quick Focus
-        </button>
-        <button class="btn btn-sm btn-outline-danger" id="btnResetApp" title="Reset All Local Progress">
-          ↺ Reset Progress
-        </button>
-      </div>
-    </header>
+    <!-- Mobile Drawer Backdrop -->
+    <div id="mobile-backdrop" class="mobile-backdrop" hidden aria-hidden="true"></div>
 
-    <!-- Main Layout: Sidebar + Content -->
-    <div class="main-layout">
-      
-      <!-- Left Sidebar -->
-      <aside class="sidebar">
-        
-        <!-- Focus Timer Card -->
-        <section class="card widget-card timer-card">
-          <div class="card-header">
-            <h2 class="card-title">
-              <span class="card-icon">⏱</span> FOCUS TIMER
-            </h2>
-            <span class="card-badge" id="timerModeBadge">STOPPED</span>
-          </div>
-          
-          <div class="timer-display-wrap">
-            <div class="timer-display" id="timerDisplay">00:00:00</div>
-            <div class="timer-subtext">Deep Work Protocol</div>
-          </div>
-
-          <div class="timer-presets">
-            <button class="chip-preset" data-mins="25">+25m</button>
-            <button class="chip-preset" data-mins="50">+50m</button>
-            <button class="chip-preset" data-mins="90">+90m</button>
-          </div>
-
-          <div class="timer-actions">
-            <button class="btn btn-primary btn-glow" id="btnStartTimer">
-              <span class="icon">▶</span> <span id="startTimerLabel">START</span>
-            </button>
-            <button class="btn btn-secondary" id="btnLogTimer">
-              <span class="icon">💾</span> LOG
-            </button>
-            <button class="btn btn-ghost" id="btnResetTimer">
-              <span class="icon">↺</span>
-            </button>
-          </div>
-
-          <div class="today-logged-footer">
-            <span class="logged-label">TODAY LOGGED</span>
-            <span class="logged-value"><strong id="todayLoggedHrs">0.0</strong> <small>hrs</small></span>
-          </div>
-        </section>
-
-        <!-- Stats Dashboard -->
-        <section class="card widget-card stats-card">
-          <div class="card-header">
-            <h2 class="card-title">
-              <span class="card-icon">📊</span> STATS DASHBOARD
-            </h2>
-          </div>
-
-          <div class="stats-grid">
-            <div class="stat-box">
-              <span class="stat-label">DAYS DONE</span>
-              <div class="stat-value"><span id="statDaysDone">0</span><small>/120</small></div>
-            </div>
-            <div class="stat-box">
-              <span class="stat-label">WKS DONE</span>
-              <div class="stat-value"><span id="statWksDone">0</span><small>/20</small></div>
-            </div>
-            <div class="stat-box">
-              <span class="stat-label">TOTAL HRS</span>
-              <div class="stat-value"><span id="statTotalHrs">0.0</span><small>h</small></div>
-            </div>
-            <div class="stat-box">
-              <span class="stat-label">STREAK</span>
-              <div class="stat-value text-accent-green"><span id="statStreak">0</span><small>d</small></div>
-            </div>
-          </div>
-
-          <!-- Overall Progress -->
-          <div class="progress-section">
-            <div class="progress-header">
-              <span class="progress-title">OVERALL PROGRESS</span>
-              <span class="progress-pct" id="statOverallPct">0%</span>
-            </div>
-            <div class="progress-bar-track">
-              <div class="progress-bar-fill fill-overall" id="barOverall" style="width: 0%;"></div>
-            </div>
-            <div class="progress-sub">
-              <span id="statProgressCount">0 of 120 daily modules completed</span>
-            </div>
-          </div>
-
-          <!-- Phases Breakdown -->
-          <div class="phases-breakdown">
-            <h3 class="phases-title">PHASE PROGRESS</h3>
-            
-            <div class="phase-item">
-              <div class="phase-meta">
-                <span class="phase-name">Phase 1: Python + Math</span>
-                <span class="phase-val" id="p1Pct">0%</span>
-              </div>
-              <div class="progress-bar-track track-sm">
-                <div class="progress-bar-fill fill-p1" id="barP1" style="width: 0%;"></div>
-              </div>
-            </div>
-
-            <div class="phase-item">
-              <div class="phase-meta">
-                <span class="phase-name">Phase 2: Core ML + NLP</span>
-                <span class="phase-val" id="p2Pct">0%</span>
-              </div>
-              <div class="progress-bar-track track-sm">
-                <div class="progress-bar-fill fill-p2" id="barP2" style="width: 0%;"></div>
-              </div>
-            </div>
-
-            <div class="phase-item">
-              <div class="phase-meta">
-                <span class="phase-name">Phase 3: Deep Learning</span>
-                <span class="phase-val" id="p3Pct">0%</span>
-              </div>
-              <div class="progress-bar-track track-sm">
-                <div class="progress-bar-fill fill-p3" id="barP3" style="width: 0%;"></div>
-              </div>
-            </div>
-
-            <div class="phase-item">
-              <div class="phase-meta">
-                <span class="phase-name">Phase 4: MLOps + Jobs</span>
-                <span class="phase-val" id="p4Pct">0%</span>
-              </div>
-              <div class="progress-bar-track track-sm">
-                <div class="progress-bar-fill fill-p4" id="barP4" style="width: 0%;"></div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Activity Heatmap -->
-        <section class="card widget-card heatmap-card">
-          <div class="card-header">
-            <h2 class="card-title">
-              <span class="card-icon">🔥</span> ACTIVITY HEATMAP
-            </h2>
-            <span class="heatmap-legend">
-              <span class="legend-cell today-legend" title="Today"></span> Today
-              <span class="legend-cell done-legend" title="Done"></span> Done
-            </span>
-          </div>
-          
-          <div class="heatmap-container" id="heatmapContainer">
-            <!-- Dynamically generated heat map grid -->
-          </div>
-          <div class="heatmap-footer">
-            <span id="heatmapTotalDone">0 active days in past 20 weeks</span>
-          </div>
-        </section>
-
-        <!-- Quote / Milestone Card -->
-        <section class="card widget-card quote-card">
-          <div class="quote-icon">“</div>
-          <p class="quote-text" id="quoteDisplay">
-            Your first Streamlit deployment is your first step toward 15 LPA.
-          </p>
-          <div class="quote-author">— AI/ML Career Roadmap</div>
-        </section>
-
-      </aside>
-
-      <!-- Main Content Area -->
-      <main class="content-area">
-        
-        <!-- Filter & Search Bar -->
-        <div class="filter-bar-card">
-          <div class="filter-tabs">
-            <button class="filter-tab active" data-filter="all">All Weeks</button>
-            <button class="filter-tab" data-filter="this-week">This Week</button>
-            <button class="filter-tab" data-filter="pending">Pending</button>
-            <button class="filter-tab" data-filter="done">Done</button>
-          </div>
-
-          <div class="phase-filter-chips">
-            <button class="phase-chip active" data-phase="all">All Phases</button>
-            <button class="phase-chip" data-phase="1">P1: Python & Math</button>
-            <button class="phase-chip" data-phase="2">P2: ML & NLP</button>
-            <button class="phase-chip" data-phase="3">P3: Deep Learning</button>
-            <button class="phase-chip" data-phase="4">P4: MLOps & Jobs</button>
-          </div>
-
-          <div class="filter-controls">
-            <div class="search-box">
-              <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    <!-- Left Collapsible Sidebar (248px / 68px collapsed) -->
+    <aside id="app-sidebar" class="app-sidebar" aria-label="Application sidebar">
+      <div class="sidebar-top">
+        <!-- Brand Header -->
+        <div class="sidebar-brand-row">
+          <a href="#overview" class="brand-link" data-nav="overview">
+            <div class="brand-mark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"></path>
+                <circle cx="12" cy="12" r="2.5" fill="currentColor"></circle>
               </svg>
-              <input type="text" id="searchInput" placeholder="Search topic, tag, or task (e.g. NumPy, PyTorch, RAG)...">
-              <button class="clear-search-btn" id="btnClearSearch" title="Clear search">&times;</button>
             </div>
-            
-            <div class="action-btn-group">
-              <button class="btn btn-sm btn-ghost" id="btnExpandAll" title="Expand All Weeks">📂 Expand All</button>
-              <button class="btn btn-sm btn-ghost" id="btnCollapseAll" title="Collapse All Weeks">📁 Collapse</button>
+            <div class="brand-name-wrap sidebar-label">
+              <span class="brand-name">Skillora</span>
+              <span class="brand-tag">AI</span>
             </div>
+          </a>
+
+          <button id="collapse-sidebar-btn" type="button" aria-label="Collapse sidebar" class="vp-icon-btn vp-icon-btn-sm lg-only">
+            <span class="material-symbols-outlined" aria-hidden="true">dock_to_left</span>
+          </button>
+          <button id="close-mobile-sidebar" type="button" aria-label="Close navigation" class="vp-icon-btn vp-icon-btn-sm lg-hidden">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav class="sidebar-nav" aria-label="Main navigation">
+          <a href="#overview" class="nav-link" data-route="overview" title="Overview">
+            <span class="nav-link-inner">
+              <span class="material-symbols-outlined" aria-hidden="true">space_dashboard</span>
+              <span class="sidebar-label">Overview</span>
+            </span>
+          </a>
+          <a href="#roadmap" class="nav-link" data-route="roadmap" title="Learning Roadmap">
+            <span class="nav-link-inner">
+              <span class="material-symbols-outlined" aria-hidden="true">route</span>
+              <span class="sidebar-label">Learning Roadmap</span>
+            </span>
+            <span class="nav-pill sidebar-label">20w</span>
+          </a>
+          <a href="#my-learning" class="nav-link" data-route="my-learning" title="My Learning">
+            <span class="nav-link-inner">
+              <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
+              <span class="sidebar-label">My Learning</span>
+            </span>
+          </a>
+          <a href="#projects" class="nav-link" data-route="projects" title="AI/ML Projects">
+            <span class="nav-link-inner">
+              <span class="material-symbols-outlined" aria-hidden="true">deployed_code</span>
+              <span class="sidebar-label">AI/ML Projects</span>
+            </span>
+          </a>
+
+          <div class="nav-divider"></div>
+
+          <a href="#interview-prep" class="nav-link" data-route="interview-prep" title="Interview Preparation">
+            <span class="nav-link-inner">
+              <span class="material-symbols-outlined" aria-hidden="true">psychology</span>
+              <span class="sidebar-label">Interview Preparation</span>
+            </span>
+          </a>
+          <a href="#mock-interviews" class="nav-link" data-route="mock-interviews" title="Mock Interviews">
+            <span class="nav-link-inner">
+              <span class="material-symbols-outlined" aria-hidden="true">record_voice_over</span>
+              <span class="sidebar-label">Mock Interviews</span>
+            </span>
+          </a>
+          <a href="#assessments" class="nav-link" data-route="assessments" title="Assessments">
+            <span class="nav-link-inner">
+              <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>
+              <span class="sidebar-label">Assessments</span>
+            </span>
+          </a>
+          <a href="#career" class="nav-link" data-route="career" title="Career Preparation">
+            <span class="nav-link-inner">
+              <span class="material-symbols-outlined" aria-hidden="true">work</span>
+              <span class="sidebar-label">Career Preparation</span>
+            </span>
+          </a>
+
+          <div class="nav-divider"></div>
+
+          <a href="#analytics" class="nav-link" data-route="analytics" title="Analytics &amp; Progress">
+            <span class="nav-link-inner">
+              <span class="material-symbols-outlined" aria-hidden="true">monitoring</span>
+              <span class="sidebar-label">Analytics &amp; Progress</span>
+            </span>
+          </a>
+          <a href="#bookmarks" class="nav-link" data-route="bookmarks" title="Bookmarks &amp; Notes">
+            <span class="nav-link-inner">
+              <span class="material-symbols-outlined" aria-hidden="true">bookmarks</span>
+              <span class="sidebar-label">Bookmarks &amp; Notes</span>
+            </span>
+          </a>
+          <a href="#settings" class="nav-link" data-route="settings" title="Settings">
+            <span class="nav-link-inner">
+              <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+              <span class="sidebar-label">Settings</span>
+            </span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Persistent Focus Timer Widget (Preserves +25m/+50m/+90m, Start, Log, Reset) -->
+      <div class="sidebar-footer sidebar-label">
+        <section class="timer-widget" id="sidebarTimerCard" aria-label="Focus Timer">
+          <div class="timer-widget-head">
+            <span class="timer-widget-title">
+              <span class="material-symbols-outlined icon-sm text-cyan" aria-hidden="true">timer</span>
+              Focus timer
+            </span>
+            <span id="timerModeBadge" class="timer-status-pill">STOPPED</span>
+          </div>
+
+          <div class="timer-clock-row">
+            <span id="timerDisplay" class="timer-clock">00:00:00</span>
+            <div class="timer-presets" role="group" aria-label="Add session minutes">
+              <button type="button" class="chip-preset" data-mins="25" title="Add 25 minutes">+25m</button>
+              <button type="button" class="chip-preset" data-mins="50" title="Add 50 minutes">+50m</button>
+              <button type="button" class="chip-preset" data-mins="90" title="Add 90 minutes">+90m</button>
+            </div>
+          </div>
+
+          <div class="timer-btn-row">
+            <button id="btnStartTimer" type="button" class="vp-btn vp-btn-primary vp-btn-sm" style="flex: 1;">
+              <span id="startTimerIcon" class="material-symbols-outlined icon-sm" aria-hidden="true">play_arrow</span>
+              <span id="startTimerLabel">START</span>
+            </button>
+            <button id="btnLogTimer" type="button" class="vp-btn vp-btn-secondary vp-btn-sm" title="Log elapsed focus time to daily study hours">
+              <span class="material-symbols-outlined icon-sm" aria-hidden="true">save</span>
+              <span>LOG</span>
+            </button>
+            <button id="btnResetTimer" type="button" class="vp-icon-btn vp-icon-btn-sm" aria-label="Reset focus timer" title="Reset timer">
+              <span class="material-symbols-outlined icon-sm" aria-hidden="true">restart_alt</span>
+            </button>
+          </div>
+
+          <div class="timer-today-row">
+            <span class="text-muted t-mono-sm">TODAY LOGGED</span>
+            <span class="t-mono-sm text-success tabular-nums"><strong id="todayLoggedHrs">0.0</strong> hrs</span>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="workspace-col">
+
+      <!-- Sticky Top Bar -->
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button id="open-mobile-sidebar" type="button" aria-label="Open navigation" class="vp-icon-btn lg-hidden">
+            <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+          </button>
+
+          <div class="global-search-wrap">
+            <span class="material-symbols-outlined global-search-icon" aria-hidden="true">search</span>
+            <input id="global-search" type="search" class="global-search-input" placeholder="Search 120 modules, topics, or interview questions...">
+            <button id="cmd-palette-trigger" type="button" aria-label="Open quick command menu" class="kbd-trigger">⌘K</button>
           </div>
         </div>
 
-        <!-- Weekly Accordions List -->
-        <div id="weeksContainer" class="weeks-container">
-          <!-- Dynamically populated 20 week accordions -->
-        </div>
+        <div class="topbar-right">
+          <div id="headerStatusBadge" class="status-pill hide-sm" title="Focus Timer Status">
+            <span class="status-dot"></span>
+            <span id="statusText" class="t-mono-sm">READY</span>
+          </div>
 
-      </main>
+          <div class="status-pill hide-sm" title="Current Active Learning Streak">
+            <span class="material-symbols-outlined icon-sm text-warning filled" aria-hidden="true">local_fire_department</span>
+            <span id="headerStreakText" class="t-mono-sm tabular-nums">0 Day Streak</span>
+          </div>
+
+          <div class="status-pill hide-sm" title="Today's Date">
+            <span class="material-symbols-outlined icon-sm text-muted" aria-hidden="true">calendar_today</span>
+            <span id="currentDateStr" class="t-mono-sm"></span>
+          </div>
+
+          <button id="btnQuickFocus" type="button" class="vp-btn vp-btn-secondary vp-btn-sm hide-sm" title="Start Focus Timer">
+            <span class="material-symbols-outlined icon-sm text-cyan" aria-hidden="true">bolt</span>
+            <span>Quick Focus</span>
+          </button>
+
+          <button id="theme-toggle-btn" type="button" aria-label="Toggle color theme" class="vp-icon-btn" title="Switch Dark / Light theme">
+            <span id="theme-icon" class="material-symbols-outlined" aria-hidden="true">light_mode</span>
+          </button>
+
+          <div style="position: relative;">
+            <button id="notifications-btn" type="button" aria-label="Study notifications" class="vp-icon-btn" title="Notifications">
+              <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+              <span class="badge-dot" id="notif-dot"></span>
+            </button>
+            <div id="notifications-popover" class="popover-menu" hidden>
+              <div class="flex-row-between" style="margin-bottom: 8px;">
+                <span class="t-label-md">Study Reminders</span>
+                <button type="button" id="close-notif-btn" class="t-label-sm text-blue">Dismiss</button>
+              </div>
+              <div id="notifications-list" class="flex-col-gap-sm"></div>
+            </div>
+          </div>
+
+          <a href="#settings" id="header-profile-link" class="avatar-btn" aria-label="Open profile and settings">
+            <span id="headerAvatarInitials" class="avatar-circle">ML</span>
+            <span id="headerUserName" class="t-label-sm hide-sm">Learner</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Dynamic Page View Container -->
+      <main id="view-root" class="main-content" tabindex="-1"></main>
 
     </div>
   </div>
 
-  <!-- Notification Toast Container -->
-  <div id="toastContainer" class="toast-container"></div>
+  <!-- Quick Command Palette Modal (⌘K / Ctrl+K) -->
+  <div id="cmd-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Quick command menu" hidden>
+    <div class="modal-box">
+      <div style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border-hairline);">
+        <span class="material-symbols-outlined text-muted" aria-hidden="true">search</span>
+        <input id="cmd-input" type="text" placeholder="Jump to week, module, project lab, or interview prep..." style="flex: 1; background: transparent; border: none; outline: none; font-size: 14px;">
+        <button id="cmd-close-btn" type="button" class="mono-tag">ESC</button>
+      </div>
+      <div id="cmd-results" style="padding: 8px; max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;"></div>
+    </div>
+  </div>
 
-  <!-- JavaScript -->
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts (classic script tags work on both file:// and HTTP/Vercel) -->
+  <script src="syllabus-data.js"></script>
+  <script src="platform-data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
